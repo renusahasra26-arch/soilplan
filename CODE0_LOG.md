@@ -57,6 +57,36 @@ recognise. Added an explicit check that returns **400**.
 - IP not on the Atlas access list → added `0.0.0.0/0` for development
   (would be restricted to the server's IP in production).
 
-### Next (Day 2)
-Plot and SoilTest models, the fertilizer calculation service,
-the Plan API, then the React screens.
+
+## Day 2 — 18 Dec 2026: Fertilizer calculation + Plot, SoilTest & Plan APIs
+
+## 2. Edge-case review of the fertilizer calculation service — 18 Dec 2026
+
+**What I asked Code0:**
+"Review src/services/fertilizerService.js. What edge cases could break generatePlan?"
+
+**What Code0 suggested:**
+- Missing or null inputs (soil N/P/K, crop recommended dose, nitrogen splits)
+- Risks around division
+- Risks around sorting the nitrogen splits
+
+**What I verified myself:**
+- Calculated a 1-acre paddy plan by hand (soil N 200 = Low, P 15 = Medium,
+  K 300 = High) and compared it with the program's output. Every value matched:
+  Urea 70.8 kg, DAP 52.8 kg, MOP 18.9 kg, and the three urea splits
+  (9.5 + 30.2 + 31.1) added up to the total.
+- Checked the division: the code only divides by fixed values (nutrient %,
+  bag size), never by user input, so there is no divide-by-zero risk.
+- Checked the sorting: the code sorts a copy (`slice().sort()`), so the
+  crop's stored data is never changed.
+
+**Final outcome / decisions:**
+- Kept the service as pure functions with no database access, so it is
+  easy to test.
+- Did not add input checks inside the service. Validation happens once,
+  where data enters the system (the Mongoose schemas), instead of being
+  repeated in every function.
+- Known limitation: if DAP supplies more nitrogen than the crop needs,
+  the plan slightly exceeds the recommended N.
+
+
