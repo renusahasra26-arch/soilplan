@@ -1,64 +1,35 @@
-# SoilPlan — Development Log
+# Code0 Usage Log
 
-## Day 1 — 17 Dec 2026: Setup + Crop API
+This log records how I used the Code0 VS Code extension (CodeZero by Frigga Labs)
+during development: what I asked, what it suggested, what I checked myself,
+and what I decided.
 
-### Problem
-Soil Health Cards tell farmers how much nutrient their soil needs (kg/ha),
-but not how many bags of fertilizer to buy, when to apply them, or how to
-track this across plots. SoilPlan turns a soil test into a followable plan.
+---
 
-### What was built
-- Public GitHub repo with Node .gitignore and MIT license
-- Express 5 backend connected to MongoDB Atlas (free M0, Mumbai region)
-- Layered structure: routes → controllers → services → models
-- `GET /api/health` — reports server and database status
-- Crop catalogue API (full CRUD) at `/api/crops`
-- Central error-handling middleware
+## 1. Reviewing API error handling — 17 Dec 2026
 
-### Design decisions
-- **Secrets in `.env`** (git-ignored) so credentials never reach GitHub.
-- **`app.js` separate from `server.js`** so tests can import the app
-  without starting a real server.
-- **Connect to DB before listening** — the server never runs without a database.
-- **Custom validator**: a crop's nitrogen splits must total exactly 100%.
-- **Update uses `findById` + `save()`** so every validator runs again.
-- **Express 5** passes async errors to the error handler automatically,
-  so controllers don't need try/catch.
+**What I asked Code0:**
+"Review cropController.js and errorHandler.js. Are there error cases I'm not handling?"
 
-### Error handling
-| Case | Status |
-|---|---|
-| Malformed JSON body | 400 |
-| Validation failure (missing field, negative dose, splits ≠ 100%) | 400 |
-| Invalid MongoDB ID | 400 |
-| Crop not found | 404 |
-| Unknown route | 404 |
-| Duplicate crop name | 409 |
-| Unexpected error | 500 (logged with method + URL, safe message to user) |
+**What Code0 suggested:**
+- Confirmed that validation errors, invalid IDs (CastError), duplicate names
+  (error code 11000) and "not found" cases were handled.
+- Suggested custom error classes, richer logging with request context, and
+  separate handling for business errors.
 
-### Tests run (Thunder Client)
-| Test | Expected | Result |
-|---|---|---|
-| Create Paddy | 201 | ✅ |
-| Create Paddy again | 409 | ✅ |
-| Splits totalling 105% | 400 | ✅ |
-| GET /api/crops/abc | 400 | ✅ |
-| GET /api/crops | 200 | ✅ |
-| Malformed JSON | 400 | ✅ (bug found and fixed) |
+**What I verified myself:**
+- Tested each case in Thunder Client: duplicate crop → 409, nitrogen splits
+  adding to 105% → 400, invalid ID → 400.
+- Found a gap Code0 missed: sending malformed JSON returned 500 instead of 400,
+  because the handler did not recognise the error thrown by `express.json()`.
 
-### Bug found and fixed
-Malformed JSON originally returned **500**. `express.json()` throws an
-error with `type: 'entity.parse.failed'`, which the handler didn't
-recognise. Added an explicit check that returns **400**.
+**Final outcome / decisions:**
+- Added a check for `err.type === 'entity.parse.failed'` that returns 400
+  "Malformed JSON in request body". Retested: now returns 400.
+- Accepted Code0's logging idea: errors are now logged with the request method and URL.
+- Skipped custom error classes, since the app doesn't use any.
 
-### Issues hit during setup
-- Atlas password with `#` broke the connection URL → switched to an
-  alphanumeric password.
-- IP not on the Atlas access list → added `0.0.0.0/0` for development
-  (would be restricted to the server's IP in production).
-
-
-## Day 2 — 18 Dec 2026: Fertilizer calculation + Plot, SoilTest & Plan APIs
+---
 
 ## 2. Edge-case review of the fertilizer calculation service — 18 Dec 2026
 
@@ -89,4 +60,24 @@ recognise. Added an explicit check that returns **400**.
 - Known limitation: if DAP supplies more nitrogen than the crop needs,
   the plan slightly exceeds the recommended N.
 
+---
 
+## 3. Review of the React Plots page — 19 Dec 2026
+
+**What I asked Code0:**
+"Review client/src/pages/PlotsPage.jsx. Are there any React bugs or missing error/loading states?"
+
+**What Code0 suggested:**
+- Clear the error at the start of each fetch, because a stale error would stay on screen
+- Remove the redundant `!form.areaAcres` check
+- Disable the Delete button while a delete is in progress
+- Auto-dismiss error messages after a few seconds
+
+**What I verified myself:**
+- Stopped the backend and refreshed: the page showed "Cannot reach the server".
+- Entered area 0: the form showed an error and sent no request.
+
+**Final outcome / decisions:**
+- Accepted: added a `deletingId` state so the Delete button is disabled and shows
+  "Deleting…" while the request runs.
+- Rejected: auto-dismissing errors, because users could miss an important message.
