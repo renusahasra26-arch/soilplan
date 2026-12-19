@@ -1,0 +1,1 @@
+export default function CropsPage() { return <p>Coming soon</p>; }

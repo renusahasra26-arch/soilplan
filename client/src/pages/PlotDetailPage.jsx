@@ -1,0 +1,1 @@
+export default function PlotDetailPage() { return <p>Coming soon</p>; }
