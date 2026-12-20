@@ -34,3 +34,11 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
 .done { text-decoration: line-through; color: #6b7565; }
 
 .footer { text-align: center; color: #6b7565; font-size: 0.85rem; padding: 24px; }
+h3 { font-size: 1rem; margin: 16px 0 8px; }
+.badges { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.plan-row { padding: 8px 0; border-bottom: 1px solid #eee; }
+.split-row { margin-bottom: 8px; }
+.checklist { list-style: none; padding: 0; margin: 0; }
+.checklist li { padding: 10px 0; border-bottom: 1px solid #eee; }
+.checklist label { flex-direction: row; align-items: center; gap: 10px; font-size: 1rem; }
+.checklist input { width: 18px; height: 18px; }
