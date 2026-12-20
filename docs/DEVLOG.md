@@ -114,3 +114,46 @@ MOP 18.9 kg (same as the hand calculation). Marking step 0 done saved correctly.
 - If DAP supplies more nitrogen than the crop needs, the plan slightly
   exceeds the recommended N.
 - No login — single-user demo.
+
+---
+
+## Day 3 — 19–20 Dec 2026: React frontend, documentation and submission
+
+### What was built
+- React app created with Vite, using React Router for pages and Axios for API calls.
+- `src/api/client.js`: one Axios instance with a configurable API URL, plus a helper
+  that turns any API error into a readable message.
+- **Plots page:** list, add and delete plots, with form validation, loading, empty and
+  error states.
+- **Plot detail page:** soil test form and history, and plan generation (choose a soil
+  test and a crop). Loads the plot, soil tests, plans and crops in parallel with `Promise.all`.
+- **Plan page:** soil ratings shown as Low / Medium / High badges, fertilizer quantities
+  in kg and bags, and the application schedule with checkboxes. After a tick, the page
+  shows the server's saved response so the screen always matches the database.
+- **Crops page:** list, add and delete crops, with a live check that the nitrogen
+  splits add up to 100%.
+
+### Design decisions
+- **Validation in two places:** the React forms check input first for instant feedback,
+  and the backend checks again because browser checks can be bypassed.
+- Buttons are disabled while saving or deleting, to prevent double submissions.
+- A footer reminds users that results are estimates to confirm with an agriculture officer.
+
+### End-to-end test in the browser
+Created a plot (1 acre) → added a soil test (N 200, P 15, K 300, pH 6.8) → generated a
+Paddy plan. The plan page showed Urea 70.8 kg, DAP 52.8 kg and MOP 18.9 kg, matching the
+hand calculation. Ticking the Basal step and refreshing the page kept it ticked.
+
+### Code0
+Used Code0 to review the Plots page (entry 3 in `CODE0_LOG.md`). Accepted the suggestion
+to disable the Delete button during deletion. Rejected auto-dismissing error messages.
+
+### Fixes and clean-up
+- Confirmed the `Crop.js` file name matches its import (case matters on Linux).
+- Fixed a `docs/screenshots` entry that had been created as a file instead of a folder.
+
+### Documentation
+- Wrote the README: problem, features, technologies, architecture, API endpoints,
+  setup and run instructions, screenshots, testing, Code0 usage and known limitations.
+- Added `server/.env.example` so others can configure the database without seeing
+  real credentials.
